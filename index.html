@@ -1,0 +1,41 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><title>Liseuse</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,sans-serif;background:#1d1a17;color:#eee;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,select,input,.btn{font:inherit;background:#3a332c;color:#eee;border:0;border-radius:8px;padding:8px 12px}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px}
+h2{font-size:15px;padding:12px 14px 4px}
+.shelf{display:flex;gap:14px;overflow-x:auto;padding:6px 14px 0;border-bottom:10px solid #6b4a2f;align-items:flex-end;min-height:180px}
+.book{flex:0 0 100px;text-align:center;font-size:12px}
+.book img{width:100px;height:145px;object-fit:cover;border-radius:3px 6px 6px 3px;box-shadow:2px 2px 8px #000}
+.book span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.book button{padding:0 14px;margin:3px}
+dialog{margin:auto;width:90%;background:#29241f;color:#eee;border:0;border-radius:14px;padding:18px}
+dialog label{display:block;margin:10px 0}dialog input{width:100%}
+#reader{position:fixed;inset:0;background:#111;display:none;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#bar{display:flex;justify-content:space-between;align-items:center;padding:8px}
+#view{flex:1;position:relative;overflow:hidden}
+#view.scroll{overflow-y:auto}
+.slot{width:100%;margin-bottom:8px;background:#fff}.slot canvas{width:100%;display:block}
+.sheet{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform-origin:left center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.sheet canvas{max-width:100%;max-height:100%;box-shadow:0 0 20px #000}
+#view.flip{perspective:1600px;touch-action:none}
+#auth{padding:30px 20px;max-width:400px;margin:auto}#auth input{display:block;width:100%;margin:10px 0}#auth button{margin-right:8px}#status{font-size:12px;opacity:.7}</style></head><body>
+<section id="auth" hidden><h1>Liseuse</h1><form id="authForm">
+<input id="email" type="email" placeholder="E-mail" autocomplete="email" required>
+<input id="pwd" type="password" placeholder="Mot de passe (8 caractères min.)" minlength="8" autocomplete="current-password" required>
+<button id="login">Se connecter</button><button type="button" id="signup">Créer un compte</button><p id="authMsg"></p></form></section>
+<div id="app" hidden><header><h1>Liseuse</h1><span id="status"></span><span><label class="btn">+ PDF<input id="file" type="file" accept="application/pdf" hidden></label> <button id="logout">Quitter</button></span></header>
+<main id="library"></main></div>
+<dialog id="edit"><form method="dialog">
+<label>Nom<input id="eName" required></label>
+<label>Étagère<input id="eShelf" list="shelves" required></label><datalist id="shelves"></datalist>
+<label>Couverture (image)<input id="eCover" type="file" accept="image/*"></label>
+<button value="ok">Enregistrer</button> <button value="del" formnovalidate>Supprimer</button> <button value="" formnovalidate>Annuler</button>
+</form></dialog>
+<div id="reader"><div id="bar"><button id="back">Retour</button><span id="num"></span><button id="mode"></button></div><div id="view"></div></div>
+<script src="supabase.js"></script>
+<script type="module" src="app.js"></script></body></html>
