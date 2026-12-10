@@ -23,11 +23,13 @@
 </section>
 
 <div id="app" hidden>
-  <header class="top"><div><h1>Bibliothèque</h1><p id="count"></p></div></header>
+  <header class="top"><div><h1 id="ttl">Bibliothèque</h1><p id="count"></p></div><div class="actions" id="shActions" hidden><button class="btn" id="shEdit">Ranger</button><button class="btn" id="shNew">+ Étagère</button></div></header>
   <label class="search glass"><span class="ico" data-i="search"></span><input id="q" type="search" placeholder="Rechercher un livre" autocomplete="off"></label>
   <main id="library"></main>
+  <main id="shelf" hidden></main>
   <nav class="dock glass" aria-label="Navigation">
     <button class="on" id="navHome" aria-label="Bibliothèque"><span class="ico" data-i="book"></span></button>
+    <button id="navShelf" aria-label="Étagère 3D"><span class="ico" data-i="shelf"></span></button>
     <label aria-label="Ajouter un PDF" tabindex="0"><span class="ico" data-i="plus"></span><input id="file" type="file" accept="application/pdf" hidden></label>
     <button id="logout" aria-label="Se déconnecter"><span class="ico" data-i="logout"></span></button>
   </nav>
