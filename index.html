@@ -51,13 +51,28 @@
     <button class="icon" id="back" aria-label="Retour"><span class="ico" data-i="back"></span></button>
     <div class="ttl"><b id="rtitle"></b><small id="rsub"></small></div>
     <button class="icon" id="speak" aria-label="Lecture audio"><span class="ico" data-i="speaker"></span></button>
-    <button class="icon" id="mode" aria-label="Changer de mode de lecture"></button>
+    <button class="icon" id="full" aria-label="Plein écran"><span class="ico" data-i="expand"></span></button>
+    <button class="icon aa" id="aa" aria-label="Réglages de lecture">Aa</button>
   </header>
+  <div id="panel" class="glass" hidden>
+    <div class="grp"><label>Affichage</label><div class="seg" id="segMode"><button data-v="flip">Livre</button><button data-v="scroll">Défilement</button><button data-v="text">Texte</button></div></div>
+    <div class="grp"><label>Thème</label><div class="seg" id="segTheme"><button data-v="light">Clair</button><button data-v="dark">Sombre</button></div></div>
+    <div class="grp"><label>Taille du texte <small>(mode Texte)</small> <span id="fsV"></span></label>
+      <div class="rowf"><button class="icon sm" id="fsDown" aria-label="Plus petit">A-</button><input type="range" id="fsR" min="14" max="36" step="1"><button class="icon sm" id="fsUp" aria-label="Plus grand">A+</button></div></div>
+    <div class="grp"><label>Police</label><div class="seg" id="segFont"><button data-v="serif">Avec empattements</button><button data-v="sans">Sans empattements</button></div></div>
+    <hr>
+    <div class="grp"><label for="voiceSel">Voix</label><select class="in" id="voiceSel"></select></div>
+    <div class="grp"><label>Grave / aigu <span id="pitchV"></span></label><input type="range" id="pitchR" min="0.3" max="1.3" step="0.05"></div>
+    <div class="grp"><label>Vitesse <span id="rateV"></span></label><input type="range" id="rateR" min="0.6" max="1.6" step="0.05"></div>
+    <div class="grp"><label>Pauses à la ponctuation <span id="pauseV"></span></label><input type="range" id="pauseR" min="0.5" max="2.5" step="0.1"></div>
+    <button class="btn wide" id="sample">Écouter un exemple</button>
+  </div>
   <div id="view"></div>
   <footer class="rfoot glass">
     <input id="rng" type="range" min="1" max="1" value="1" aria-label="Progression dans le livre">
-    <div class="meta"><span id="pg"></span><button class="chip" id="rate" hidden>1×</button><span id="pct"></span></div>
+    <div class="meta"><span id="pg"></span><span id="pct"></span></div>
   </footer>
+  <div id="thin"><i></i></div>
 </div>
 <script src="supabase.js"></script>
 <script type="module" src="app.js"></script>
