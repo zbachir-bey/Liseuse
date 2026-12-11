@@ -184,6 +184,11 @@ function setGap(g,save){
   if(save)try{localStorage.setItem('liseuse.gap',g)}catch{}
 }
 $('segGap').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v)setGap(v,true)};
+$('gapReset').onclick=async()=>{
+  all.forEach(b=>b.gap=null);renderShelf();
+  const r=await sb.from('books').update({gap:null}).neq('id','00000000-0000-0000-0000-000000000000');
+  status(r.error?'Erreur : '+r.error.message:'Chevauchements retirés',1600);
+};
 $('brush').onclick=()=>$('banDlg').showModal();
 try{setGap(localStorage.getItem('liseuse.gap')||'normal')}catch{setGap('normal')}
 
@@ -215,6 +220,7 @@ function book3d(b,i){
   d.innerHTML='<div class="cub"><div class="f front"><img alt=""></div><div class="f back"></div><div class="f left"><span></span></div><div class="f right"></div><div class="f top3"></div></div>';
   d.querySelector('img').src=b.cover||'icon.png';d.querySelector('.left span').textContent=b.name;
   if(b.pages&&b.page>1)d.querySelector('.front').append(bar(pct(b)));
+  if(b.gap!=null){d.classList.add('cg');d.style.setProperty('--g',b.gap+'px')}
   colorOf(b).then(c=>{d.style.setProperty('--sp',c.css);d.style.setProperty('--sc',c.dark?'#fff':'#1b120c')});
   return d;
 }
@@ -307,14 +313,21 @@ addEventListener('pointermove',e=>{
 });
 async function endDrag(){
   const d=dg;dg=null;if(!d?.on)return;
+  /* espace laissé par l'utilisateur entre ce livre et le précédent : négatif = chevauchement */
+  const row=d.el.parentElement,prev=d.el.previousElementSibling,gl=parseFloat(d.ghost.style.left);
+  let gap,def=parseInt(GAPS[localStorage.getItem('liseuse.gap')||'normal']||'2');
+  if(prev&&prev.classList.contains('b3')){gap=gl-prev.getBoundingClientRect().right;gap=Math.max(-Math.round(prev.offsetWidth*.85),Math.min(90,Math.round(gap)))}
+  else{gap=Math.max(0,Math.min(160,Math.round(gl-(row.getBoundingClientRect().left+18))))}
+  if(Math.abs(gap-def)<=8)gap=null;
   d.ghost.remove();d.el.classList.remove('dragging');justDragged=true;setTimeout(()=>justDragged=false,120);
-  const ups=[];
+  const moved=all.find(y=>String(y.id)===d.el.dataset.id),ups=[];
   document.querySelectorAll('#shelf .rowbooks').forEach(r=>[...r.querySelectorAll('.b3')].forEach((x,i)=>{
     const b=all.find(y=>String(y.id)===x.dataset.id);
     if(b&&(b.shelf!==r.dataset.shelf||b.position!==i)){b.shelf=r.dataset.shelf;b.position=i;ups.push(b)}}));
+  if(moved&&(moved.gap??null)!==gap){moved.gap=gap;if(!ups.includes(moved))ups.push(moved)}
   if(!ups.length)return;
   all.sort(byPos);
-  const rs=await Promise.all(ups.map(b=>sb.from('books').update({shelf:b.shelf,position:b.position}).eq('id',b.id)));
+  const rs=await Promise.all(ups.map(b=>sb.from('books').update({shelf:b.shelf,position:b.position,gap:b.gap??null}).eq('id',b.id)));
   const bad=rs.find(r=>r.error);status(bad?'Erreur : '+bad.error.message:'Rangé',1600);
   render();renderShelf();
 }

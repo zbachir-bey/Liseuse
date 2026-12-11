@@ -226,3 +226,5 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .plank::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;border-radius:0 0 12px 12px;background:rgba(255,255,255,.22)}
 .b3{margin-right:var(--gap,2px)}
 .b3:hover,.b3.pull{z-index:5}
+
+.b3.cg{margin-left:calc(var(--g) - var(--gap,2px))}
