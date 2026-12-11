@@ -1,12 +1,12 @@
-:root{--bg0:#150d08;--glass:rgba(48,30,18,.45);--line:rgba(255,235,205,.22);--tx:#fff7ec;--tx2:rgba(255,240,220,.7);--ac:#f3c777;--ac2:#e0975a}
+:root{--bg0:#150d08;--glass:rgba(48,30,18,.45);--line:rgba(255,235,205,.22);--tx:#fff7ec;--tx2:rgba(255,240,220,.7);--ac:#f3c777;--ac2:#e0975a;--on:var(--on);--acs:var(--acs);--g1:rgba(228,186,114,.9);--g2:rgba(170,106,54,.75);--g3:rgba(96,52,24,.95);--r1:rgba(150,98,50,.55);--r2:rgba(88,48,22,.7);--plk1:rgba(255,235,205,.22);--plk2:rgba(40,22,10,.5)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{min-height:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;color:var(--tx);background:var(--bg0);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 .bg{position:fixed;inset:0;z-index:-1;background:
- radial-gradient(900px 620px at 12% -5%,rgba(228,186,114,.9),transparent 62%),
- radial-gradient(800px 700px at 105% 30%,rgba(170,106,54,.75),transparent 62%),
- radial-gradient(900px 700px at 25% 112%,rgba(96,52,24,.95),transparent 62%),var(--bg0)}
+ radial-gradient(900px 620px at 12% -5%,var(--g1),transparent 62%),
+ radial-gradient(800px 700px at 105% 30%,var(--g2),transparent 62%),
+ radial-gradient(900px 700px at 25% 112%,var(--g3),transparent 62%),var(--bg0)}
 .glass{background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 12px 32px rgba(0,0,0,.28)}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
@@ -16,14 +16,14 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:999px;font-weight:600;font-size:15px;background:rgba(255,255,255,.14);border:1px solid var(--line);cursor:pointer;transition:transform .2s cubic-bezier(.3,1.5,.5,1),background .2s,box-shadow .2s}
 .btn:hover{background:rgba(255,255,255,.22)}
 .btn:active{transform:scale(.93)}
-.btn.pri{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#2a1608;border-color:rgba(255,255,255,.4);box-shadow:0 8px 20px rgba(224,151,90,.4)}
+.btn.pri{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--on);border-color:rgba(255,255,255,.4);box-shadow:0 8px 20px var(--acs)}
 .btn.pri:hover{filter:brightness(1.07)}
 .btn.dan{color:#ffb4a6;margin-left:auto}
 .btn.wide{width:100%;margin-top:10px}
 .icon{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);border:1px solid var(--line);transition:transform .2s cubic-bezier(.3,1.5,.5,1),background .2s}
 .icon:hover{background:rgba(255,255,255,.22)}
 .icon:active{transform:scale(.86)}
-.icon.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#2a1608}
+.icon.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--on)}
 .chip{padding:3px 11px;border-radius:999px;background:rgba(255,255,255,.16);font-size:12px;font-weight:600;transition:transform .15s}
 .chip:active{transform:scale(.9)}
 
@@ -36,7 +36,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 
 #auth{min-height:100dvh;display:grid;place-items:center;padding:20px}
 .authcard{width:min(100%,380px);padding:30px 26px;border-radius:32px;text-align:center;animation:rise .6s cubic-bezier(.2,.9,.3,1)}
-.authcard .logo{width:64px;height:64px;margin:0 auto 14px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#2a1608;box-shadow:0 10px 24px rgba(224,151,90,.45)}
+.authcard .logo{width:64px;height:64px;margin:0 auto 14px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--on);box-shadow:0 10px 24px var(--acs)}
 .authcard .logo svg{width:30px;height:30px}
 .authcard h1{font-size:30px}.sub{color:var(--tx2);margin:4px 0 14px}
 #authMsg{margin-top:12px;font-size:14px;color:var(--ac);min-height:18px}
@@ -102,7 +102,7 @@ dialog .in{margin-top:6px}
 #coverBtn{margin-top:8px}
 .row2{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
 
-#reader{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;background:radial-gradient(900px 600px at 15% 0%,rgba(150,98,50,.55),transparent 62%),radial-gradient(900px 700px at 90% 100%,rgba(88,48,22,.7),transparent 62%),#120a06}
+#reader{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;background:radial-gradient(900px 600px at 15% 0%,var(--r1),transparent 62%),radial-gradient(900px 700px at 90% 100%,var(--r2),transparent 62%),var(--bg0)}
 #reader.on{display:flex;animation:rin .4s cubic-bezier(.2,.9,.3,1)}
 @keyframes rin{from{opacity:0;transform:translateY(30px) scale(.98)}}
 .rbar{display:flex;align-items:center;gap:8px;margin:calc(env(safe-area-inset-top) + 10px) 12px 0;padding:7px;border-radius:999px;z-index:3}
@@ -145,8 +145,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 #thin i{display:block;height:100%;width:var(--p,0%);background:var(--ac)}
 .icon.aa{font-weight:800;font-size:15px;letter-spacing:-.02em}
 .icon.sm{width:40px;height:40px;font-weight:700;font-size:14px}
-#full.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#2a1608}
-#speak.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#2a1608}
+#full.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--on)}
+#speak.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--on)}
 
 #panel{position:absolute;z-index:6;top:calc(env(safe-area-inset-top) + 72px);left:12px;right:12px;margin-left:auto;max-width:430px;padding:18px;border-radius:28px;max-height:calc(100dvh - 160px);overflow-y:auto;animation:pop .28s cubic-bezier(.2,1.2,.4,1);transform-origin:top right}
 #panel hr{border:0;height:1px;background:var(--line);margin:16px 0 2px}
@@ -158,7 +158,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(0,0,0,.3)}
 .seg button{flex:1;padding:9px 6px;border-radius:999px;font-size:13px;font-weight:600;transition:background .2s,transform .18s cubic-bezier(.3,1.5,.5,1)}
 .seg button:active{transform:scale(.93)}
-.seg button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#2a1608}
+.seg button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--on)}
 .rowf{display:flex;align-items:center;gap:10px}
 .rowf input{flex:1}
 #panel select.in{margin-top:0;padding:11px 14px}
@@ -176,19 +176,15 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 /* ---- étagère 3D ---- */
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .actions{display:flex;gap:8px}.actions .btn{padding:9px 16px;font-size:14px}
-.actions .btn.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#2a1608}
+.actions .btn.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--on)}
 .shh{display:flex;align-items:center;gap:8px;margin:30px 4px 10px}
 .shh h2{font-size:20px;letter-spacing:-.01em}.shh span.n{color:var(--tx2);font-size:13px;margin-right:auto}
 .shtools{display:none;gap:6px}.editing .shtools{display:flex}
 .mini{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);border:1px solid var(--line);transition:transform .18s cubic-bezier(.3,1.5,.5,1)}
 .mini:active{transform:scale(.82)}.mini svg{width:17px;height:17px}.mini.dis{opacity:.35;pointer-events:none}
-.case{position:relative;border-left:12px solid #7b4b26;border-right:12px solid #6a3f20;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,rgba(8,4,2,.78),rgba(40,22,10,.55) 70%,rgba(70,40,18,.5));box-shadow:inset 0 18px 34px rgba(0,0,0,.6),0 22px 40px rgba(0,0,0,.4)}
-.rowbooks{display:flex;align-items:flex-end;gap:10px;overflow-x:auto;padding:40px 24px 0;min-height:200px;scrollbar-width:none;overscroll-behavior-x:contain}
 .rowbooks::-webkit-scrollbar{display:none}
 .rowbooks:empty::before{content:"Étagère vide";align-self:center;margin:auto;color:var(--tx2);font-size:14px;padding-bottom:50px}
 .editing .rowbooks:empty::before{content:"Dépose un livre ici"}
-.plank{height:24px;margin:0 -12px;border-radius:3px;position:relative;background:linear-gradient(180deg,#d6a86e 0,#a06c36 40%,#7a4b26 100%);box-shadow:0 16px 24px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,240,210,.5)}
-.plank::after{content:"";position:absolute;inset:0;border-radius:3px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 2px,transparent 2px 11px,rgba(255,255,255,.05) 11px 12px)}
 .b3{--w:96px;--h:144px;--t:24px;--ry:22deg;position:relative;flex:0 0 auto;width:calc(var(--w) + var(--t)*.6);height:var(--h);perspective:900px;perspective-origin:50% -70%;cursor:pointer;touch-action:pan-x}
 .b3::before{content:"";position:absolute;left:8px;right:-6px;bottom:-5px;height:12px;border-radius:50%;background:rgba(0,0,0,.6);filter:blur(5px)}
 .cub{position:absolute;left:50%;top:0;width:var(--w);height:var(--h);margin-left:calc(var(--w)/-2);transform-style:preserve-3d;transform:rotateY(var(--ry));transition:transform .4s cubic-bezier(.3,1.3,.5,1)}
@@ -211,3 +207,22 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .b3.ghost{position:fixed;z-index:200;margin:0;pointer-events:none;animation:none!important;filter:drop-shadow(0 22px 26px rgba(0,0,0,.65))}
 .b3.ghost .cub{transform:rotateY(0deg) translateZ(40px) scale(1.08)}
 #shelf{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+/* ---- étagère façon vitrine : plateau en verre, bannière, couleurs adaptatives ---- */
+#banner{display:none;position:absolute;top:0;left:0;right:0;height:min(64vh,540px);z-index:-1;background:center/cover no-repeat;-webkit-mask-image:linear-gradient(180deg,#000 42%,transparent);mask-image:linear-gradient(180deg,#000 42%,transparent)}
+#banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.4),transparent 38%)}
+.has-banner.on-shelf #banner{display:block}
+.has-banner.on-shelf .top h1,.has-banner.on-shelf .top p{text-shadow:0 2px 16px rgba(0,0,0,.65)}
+.has-banner.on-shelf #shelf{padding-top:86px}
+.actions{align-items:center}
+.hint{font-size:13px;color:var(--tx2);margin-top:6px;line-height:1.4}
+.case{position:relative}
+.rowbooks{display:flex;align-items:flex-end;overflow-x:auto;padding:46px 18px 30px;min-height:210px;scrollbar-width:none;overscroll-behavior-x:contain;position:relative;z-index:1}
+.rowbooks::-webkit-scrollbar{display:none}
+.rowbooks:empty::before{content:"Étagère vide";align-self:center;margin:auto;color:var(--tx2);font-size:14px;padding-bottom:30px}
+.editing .rowbooks:empty::before{content:"Dépose un livre ici"}
+.plank{position:absolute;z-index:0;left:0;right:0;bottom:0;height:66px;border-radius:12px;transform:perspective(260px) rotateX(52deg);transform-origin:50% 100%;
+  background:linear-gradient(180deg,var(--plk1),var(--plk2));border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 20px 34px rgba(0,0,0,.4)}
+.plank::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;border-radius:0 0 12px 12px;background:rgba(255,255,255,.22)}
+.b3{margin-right:var(--gap,2px)}
+.b3:hover,.b3.pull{z-index:5}

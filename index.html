@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="style.css">
 </head><body>
 <div class="bg"></div>
+<div id="banner"></div>
 <div id="status" class="glass" role="status"></div>
 
 <section id="auth" hidden>
@@ -23,7 +24,7 @@
 </section>
 
 <div id="app" hidden>
-  <header class="top"><div><h1 id="ttl">Bibliothèque</h1><p id="count"></p></div><div class="actions" id="shActions" hidden><button class="btn" id="shEdit">Ranger</button><button class="btn" id="shNew">+ Étagère</button></div></header>
+  <header class="top"><div><h1 id="ttl">Bibliothèque</h1><p id="count"></p></div><div class="actions" id="shActions" hidden><button class="icon" id="brush" aria-label="Personnaliser l’étagère"><span class="ico" data-i="brush"></span></button><button class="btn" id="shEdit">Ranger</button><button class="btn" id="shNew">+ Étagère</button></div></header>
   <label class="search glass"><span class="ico" data-i="search"></span><input id="q" type="search" placeholder="Rechercher un livre" autocomplete="off"></label>
   <main id="library"></main>
   <main id="shelf" hidden></main>
@@ -34,6 +35,19 @@
     <button id="logout" aria-label="Se déconnecter"><span class="ico" data-i="logout"></span></button>
   </nav>
 </div>
+
+<dialog id="banDlg"><form method="dialog" class="glass">
+  <h2>Personnaliser l’étagère</h2>
+  <label class="field">Bannière</label>
+  <p class="hint">Une image en haut de l’étagère. Les couleurs de l’appli s’adaptent à elle.</p>
+  <div class="row2" style="margin-top:12px">
+    <label class="btn pri"><span>Choisir une image</span><input id="banFile" type="file" accept="image/*" hidden></label>
+    <button class="btn dan" type="button" id="banDel">Retirer</button>
+  </div>
+  <label class="field">Espacement des livres</label>
+  <div class="seg" id="segGap" style="margin-top:8px"><button type="button" data-v="air">Aéré</button><button type="button" data-v="normal">Normal</button><button type="button" data-v="tight">Serré</button></div>
+  <div class="row2"><button class="btn" value="">Fermer</button></div>
+</form></dialog>
 
 <dialog id="edit"><form method="dialog" class="glass">
   <h2>Modifier le livre</h2>

@@ -19,6 +19,7 @@ const ICONS={
   down:'<path d="M6 9l6 6 6-6"/>',
   trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
   pencil:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  brush:'<path d="M9.06 11.9l8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/>',
   speaker:'<path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'
 };
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
@@ -122,6 +123,70 @@ function edit(b){
   };
 }
 
+/* ---------- Bannière & couleurs adaptatives ---------- */
+const PAL_KEYS=['--ac','--ac2','--acs','--on','--bg0','--g1','--g2','--g3','--glass','--r1','--r2','--plk1','--plk2'];
+function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;
+  if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]}
+function hsl2rgb(h,s,l){h=((h%360)+360)%360;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return[f(0),f(8),f(4)].map(x=>Math.round(x*255))}
+const HSL=(h,s,l,a=1)=>`hsl(${Math.round(((h%360)+360)%360)} ${Math.round(s*100)}% ${Math.round(l*100)}% / ${a})`;
+const loadImg=src=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=src});
+async function paletteFrom(src){
+  const im=await loadImg(src),c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.drawImage(im,0,0,32,32);
+  const d=x.getImageData(0,0,32,32).data,bk=Array.from({length:12},()=>({w:0,r:0,g:0,b:0}));let R=0,G=0,B=0,n=0;
+  for(let i=0;i<d.length;i+=4){
+    const r=d[i],g=d[i+1],b=d[i+2],[h,s,l]=rgb2hsl(r,g,b);R+=r;G+=g;B+=b;n++;
+    const w=s*Math.max(0,1-Math.abs(l-.5)*1.7);
+    if(w>.03){const k=bk[Math.floor(h/30)%12];k.w+=w;k.r+=r*w;k.g+=g*w;k.b+=b*w}
+  }
+  const best=bk.reduce((a,b)=>b.w>a.w?b:a),[mh,ms]=rgb2hsl(R/n,G/n,B/n);
+  let ah=mh,as=.6;
+  if(best.w>.8)[ah,as]=rgb2hsl(best.r/best.w,best.g/best.w,best.b/best.w);
+  as=Math.max(.55,Math.min(.9,as));const bh=ms>.15?mh:ah;
+  const rgb=hsl2rgb(ah,as,.66),lum=(.299*rgb[0]+.587*rgb[1]+.114*rgb[2])/255;
+  return{'--ac':HSL(ah,as,.66),'--ac2':HSL(ah-14,as,.56),'--acs':HSL(ah,as,.6,.4),'--on':lum>.5?'#1b120c':'#ffffff','--bg0':HSL(bh,.5,.055),
+    '--g1':HSL(ah,.6,.42,.85),'--g2':HSL(bh+28,.5,.3,.7),'--g3':HSL(bh-22,.5,.17,.95),'--glass':HSL(bh,.35,.13,.5),
+    '--r1':HSL(ah,.45,.3,.55),'--r2':HSL(bh,.5,.16,.7),'--plk1':HSL(ah,.35,.75,.22),'--plk2':HSL(bh,.4,.1,.5)};
+}
+function applyPalette(css){
+  const s=document.documentElement.style;PAL_KEYS.forEach(k=>s.removeProperty(k));if(css)for(const k in css)s.setProperty(k,css[k]);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=css?.['--bg0']||'#1b120c';
+  try{css?localStorage.setItem('liseuse.pal',JSON.stringify(css)):localStorage.removeItem('liseuse.pal')}catch{}
+}
+function setBanner(src){$('banner').style.backgroundImage=src?`url("${src}")`:'';document.documentElement.classList.toggle('has-banner',!!src)}
+function cacheBanner(src){try{src?localStorage.setItem('liseuse.banner',src):localStorage.removeItem('liseuse.banner')}catch{}}
+async function loadProfile(){
+  try{
+    const r=await sb.from('profiles').select('banner').maybeSingle(),src=r.data?.banner||null;
+    if(src){setBanner(src);applyPalette(await paletteFrom(src))}else{setBanner(null);applyPalette(null)}
+    cacheBanner(src);
+  }catch{}
+}
+try{const p=JSON.parse(localStorage.getItem('liseuse.pal')||'null'),b=localStorage.getItem('liseuse.banner');if(p){applyPalette(p);setBanner(b)}}catch{}
+async function bannerFromFile(f){
+  const im=await createImageBitmap(f),s=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.78);
+}
+const saveBanner=src=>sb.from('profiles').upsert({user_id:user.id,banner:src,updated_at:new Date().toISOString()});
+$('banFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;status('Application de la bannière…');
+  try{
+    const src=await bannerFromFile(f),css=await paletteFrom(src);
+    setBanner(src);applyPalette(css);cacheBanner(src);
+    const r=await saveBanner(src);if(r.error)fail(r.error);status('Bannière enregistrée',1600);
+  }catch(err){status('');alert('Bannière impossible : '+err.message)}
+  $('banDlg').close();
+};
+$('banDel').onclick=async()=>{setBanner(null);applyPalette(null);cacheBanner(null);$('banDlg').close();try{await saveBanner(null)}catch{}};
+const GAPS={air:'16px',normal:'2px',tight:'-20px'};
+function setGap(g,save){
+  if(!GAPS[g])g='normal';$('shelf').style.setProperty('--gap',GAPS[g]);
+  $('segGap').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===g));
+  if(save)try{localStorage.setItem('liseuse.gap',g)}catch{}
+}
+$('segGap').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v)setGap(v,true)};
+$('brush').onclick=()=>$('banDlg').showModal();
+try{setGap(localStorage.getItem('liseuse.gap')||'normal')}catch{setGap('normal')}
+
 /* ---------- Étagère 3D ---------- */
 let shelfOrder=[],tab='lib',editing=false;
 const byPos=(a,b)=>(a.position??1e9)-(b.position??1e9)||String(a.created_at).localeCompare(String(b.created_at));
@@ -171,6 +236,7 @@ function renderShelf(){
 }
 function setTab(t){
   tab=t;$('library').hidden=t!=='lib';$('shelf').hidden=t!=='shelf';$('shActions').hidden=t!=='shelf';document.querySelector('.search').hidden=t!=='lib';
+  document.documentElement.classList.toggle('on-shelf',t==='shelf');
   $('navHome').classList.toggle('on',t==='lib');$('navShelf').classList.toggle('on',t==='shelf');$('ttl').textContent=t==='lib'?'Bibliothèque':'Étagère';
   if(t!=='shelf'&&editing)toggleEdit(false);scrollTo(0,0);
 }
@@ -573,7 +639,8 @@ $('speak').onclick=()=>{
 };
 
 /* ---------- Compte ---------- */
-const ui=async()=>{$('auth').hidden=!!user;$('app').hidden=!user;if(user){shelfOrder=user.user_metadata?.shelves||[];await library()}};
+const ui=async()=>{$('auth').hidden=!!user;$('app').hidden=!user;
+  if(user){shelfOrder=user.user_metadata?.shelves||[];await library();loadProfile()}else{setBanner(null);applyPalette(null);cacheBanner(null)}};
 sb.auth.onAuthStateChange((_e,s)=>{const u=s?.user||null;if(u?.id===user?.id)return;user=u;ui()});
 user=(await sb.auth.getSession()).data.session?.user||null;await ui();
 const cred=()=>({email:$('email').value.trim(),password:$('pwd').value});
