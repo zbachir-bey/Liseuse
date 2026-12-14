@@ -249,3 +249,5 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 @keyframes fup{from{opacity:0;transform:translateY(8px)}}
 
 .fb .left span{display:none}
+.finfo{left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 24px);padding:18px 22px 20px;border-radius:26px;background:rgba(14,10,8,.42);border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.finfo .bar{margin-bottom:16px}
