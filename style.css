@@ -247,3 +247,5 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .finfo .bar{max-width:240px;margin:0 auto 18px}
 .finfo.in h3,.finfo.in p{animation:fup .3s cubic-bezier(.2,.9,.3,1)}
 @keyframes fup{from{opacity:0;transform:translateY(8px)}}
+
+.fb .left span{display:none}

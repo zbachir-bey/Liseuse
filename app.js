@@ -341,7 +341,7 @@ addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
 const fc=$('focus'),fStage=$('fStage'),fInfo=$('fInfo');
 const thick=b=>Math.max(16,Math.min(44,Math.round((b.pages||140)/9)));
 const SC=1.45,smooth=t=>t*t*(3-2*t),lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
-const mod=(a,n)=>((a%n)+n)%n,wrapD=(d,L)=>mod(d+L/2,L)-L/2,ease3=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const mod=(a,n)=>a,wrapD=(d,L)=>d,ease3=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 let F=null;
 const hideOriginals=()=>F&&document.querySelectorAll(`#shelf .rowbooks[data-shelf="${CSS.escape(F.name)}"] .b3`).forEach(x=>x.style.visibility='hidden');
 function captureStarts(){
@@ -355,10 +355,10 @@ function openShelfFocus(name){
   const books=all.filter(b=>b.shelf===name);if(!books.length)return;
   fc.classList.add('on');document.documentElement.style.overflow='hidden';
   const vw=fStage.clientWidth,base=books.reduce((a,b)=>a+thick(b)*SC+SC*2+3,0);
-  const reps=Math.min(Math.max(1,Math.ceil(1.6*vw/base)),Math.ceil(150/books.length)),items=[];
+  const reps=1,items=[];
   for(let r=0;r<reps;r++)books.forEach(b=>items.push({b,clone:r>0}));
   let pos=0;
-  items.forEach((it,i)=>{it.i=i;it.t=thick(it.b)*SC;it.w=it.t+SC*2+3;it.p=pos+it.w/2;pos+=it.w;
+  items.forEach((it,i)=>{it.i=i;it.t=thick(it.b)*SC;it.w=40;it.p=pos+it.w/2;pos+=it.w;
     const e=book3d(it.b,0);e.className='fb';e.removeAttribute('title');it.el=e;it.cub=e.querySelector('.cub');fStage.append(e)});
   F={name,items,L:pos,c:0,v:0,P:0,books,vw,last:performance.now(),shown:null,cur:0};
   captureStarts();
@@ -370,20 +370,21 @@ function openShelfFocus(name){
   kick();
 }
 function kick(){if(F&&!F.raf){F.last=performance.now();F.raf=requestAnimationFrame(Fframe)}}
+function Fclamp(){const a=F.items[0].p,b=F.items[F.items.length-1].p;F.c=cl(F.c,a,b)}
 function nearest(c){
-  const m=mod(c,F.L);let best=0,bd=1e9;
+  const m=c;let best=0,bd=1e9;
   F.items.forEach((it,i)=>{const d=wrapD(it.p-m,F.L);if(Math.abs(d)<Math.abs(bd)){bd=d;best=i}});
   return{idx:best,target:c+bd};
 }
-function goIdx(j){const m=mod(F.c,F.L);F.target=F.c+wrapD(F.items[mod(j,F.items.length)].p-m,F.L);F.v=0;F.fly=false;F.snap=true;kick()}
+function goIdx(j){F.target=F.items[cl(j,0,F.items.length-1)].p;F.v=0;F.fly=false;F.snap=true;kick()}
 function Fframe(now){
   if(!F)return;
   const dt=Math.min(32,Math.max(1,now-F.last));F.last=now;
   if(F.anim){const k=cl((now-F.anim.t0)/F.anim.dur,0,1);F.P=lerp(F.anim.from,F.anim.to,k);if(k>=1){const d=F.anim.done;F.anim=null;d&&d()}}
   if(!F)return;
   if(!F.dragging&&!F.closing){
-    if(F.fly){F.c+=F.v*dt;F.v*=Math.exp(-dt*.0032);if(Math.abs(F.v)<.12){F.fly=false;F.target=nearest(F.c).target;F.snap=true}}
-    if(F.snap){const w=.015,x=F.target-F.c;F.v+=(w*w*x-2*w*F.v)*dt;F.c+=F.v*dt;if(Math.abs(x)<.25&&Math.abs(F.v)<.01){F.c=F.target;F.v=0;F.snap=false}}
+    if(F.fly){F.c+=F.v*dt;F.v*=Math.exp(-dt*.0032);const o=F.c;Fclamp();if(o!==F.c)F.v=0;if(Math.abs(F.v)<.12){F.fly=false;F.target=nearest(F.c).target;F.snap=true}}
+    if(F.snap){const w=.015,x=F.target-F.c;F.v+=(w*w*x-2*w*F.v)*dt;F.c+=F.v*dt;Fclamp();if(Math.abs(x)<.25&&Math.abs(F.v)<.01){F.c=F.target;F.v=0;F.snap=false}}
   }
   Frender(now);
   if(F.anim||F.dragging||F.fly||F.snap||F.drag||F.pull)F.raf=requestAnimationFrame(Fframe);else F.raf=0;
@@ -393,7 +394,7 @@ function Frender(now){
   items.forEach((it,i)=>{
     const D=wrapD(it.p-c,L),ad=Math.abs(D);if(ad<cd){cd=ad;ci=i}
     const foc=1-smooth(cl(ad/110,0,1));
-    let x=D+cl(D/70,-1,1)*34,y=-16*foc,z=-Math.min(ad,600)*.08+80*foc,ry=90-16*foc,sc=SC*(1+.06*foc);
+    let x=D+cl(D/70,-1,1)*34,y=-10*foc,z=-Math.min(ad,600)*.08+60*foc,ry=68-24*foc,sc=SC*(1+.06*foc);
     if(F.pull&&F.pull.it===it){const k=ease3(cl((now-F.pull.t0)/280,0,1));z+=170*k;ry-=46*k;y-=12*k}
     const m=P>=1?1:ease3(cl((P-it.st*.35)/.65,0,1));
     if(m<1){x=lerp(it.s.x,x,m);y=lerp(it.s.y,y,m);ry=lerp(it.s.ry,ry,m);z=lerp(0,z,m);sc=lerp(1,sc,m)}
@@ -442,7 +443,7 @@ fc.addEventListener('pointermove',e=>{
   const dx=e.clientX-d.lx,now=performance.now(),dt=Math.max(1,now-d.lt);
   d.moved+=Math.abs(dx);
   if(d.moved>6&&!F.dragging){F.dragging=true;try{fc.setPointerCapture(e.pointerId)}catch{}}
-  if(F.dragging){F.c-=dx;d.vs=d.vs*.6+(-dx/dt)*.4}
+  if(F.dragging){F.c-=dx;Fclamp();d.vs=d.vs*.6+(-dx/dt)*.4}
   d.lx=e.clientX;d.lt=now;
 });
 const Fup=()=>{
@@ -460,7 +461,7 @@ const Fup=()=>{
 fc.addEventListener('pointerup',Fup);fc.addEventListener('pointercancel',Fup);
 fc.addEventListener('wheel',e=>{
   if(!F||F.closing)return;e.preventDefault();
-  F.c+=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*.9;F.fly=false;F.snap=false;F.v=0;
+  F.c+=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*.9;Fclamp();F.fly=false;F.snap=false;F.v=0;
   clearTimeout(F.wt);F.wt=setTimeout(()=>{if(F){F.target=nearest(F.c).target;F.snap=true;kick()}},110);kick();
 },{passive:false});
 document.addEventListener('keydown',e=>{

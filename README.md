@@ -52,4 +52,4 @@ Appli web sans framework (HTML, CSS, JavaScript), installable comme une appli (P
 
 ## Vue dans l'étagère
 
-Appuie sur le titre d'une étagère (ou sur l'icône d'agrandissement) : les livres passent de la pose inclinée à la pose rangée, seule la tranche est visible. Fais ensuite glisser à gauche ou à droite pour défiler sans fin, en boucle. Touche le livre au centre ou « Lire » pour l'ouvrir, la flèche pour revenir.
+Appuie sur le titre d'une étagère (ou sur l'icône d'agrandissement) : les livres passent de la pose inclinée à la pose rangée, seule la tranche est visible. Fais ensuite glisser à gauche ou à droite. Touche le livre au centre ou « Lire » pour l'ouvrir, la flèche pour revenir.
