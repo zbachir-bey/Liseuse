@@ -48,3 +48,8 @@ Tes livres sont enregistrés sur ton compte : tu les retrouves sur ton télépho
 ## Pour les curieux
 
 Appli web sans framework (HTML, CSS, JavaScript), installable comme une appli (PWA). Les PDF sont affichés avec [PDF.js](https://mozilla.github.io/pdf.js/). Les comptes, les livres et les réglages sont stockés avec [Supabase](https://supabase.com), et l'appli est hébergée gratuitement avec GitHub Pages.
+
+
+## Vue dans l'étagère
+
+Appuie sur le titre d'une étagère (ou sur l'icône d'agrandissement) : les livres passent de la pose inclinée à la pose rangée, seule la tranche est visible. Fais ensuite glisser à gauche ou à droite pour défiler sans fin, en boucle. Touche le livre au centre ou « Lire » pour l'ouvrir, la flèche pour revenir.

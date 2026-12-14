@@ -234,7 +234,8 @@ function renderShelf(){
     const head=el('div','shh'),tools=el('div','shtools');
     tools.append(tool('pencil','rename','Renommer'),tool('up','up','Monter',si===0),tool('down','down','Descendre',si===names.length-1));
     if(!items.length)tools.append(tool('trash','del','Supprimer l’étagère'));
-    head.append(el('h2',null,name),el('span','n',items.length+(items.length>1?' livres':' livre')),tools);
+    const op=tool('expand','open','Ouvrir l\u2019étagère');op.classList.add('opn');if(!items.length)op.classList.add('dis');
+    head.append(el('h2',null,name),el('span','n',items.length+(items.length>1?' livres':' livre')),op,tools);
     const cs=el('div','case'),row=el('div','rowbooks');row.dataset.shelf=name;
     items.forEach((b,i)=>row.append(book3d(b,i)));
     cs.append(row,el('div','plank'));sec.append(head,cs);root.append(sec);
@@ -261,6 +262,9 @@ $('shelf').addEventListener('click',async e=>{
   if(bk){const b=all.find(x=>String(x.id)===bk.dataset.id);if(!b)return;
     if(editing)edit(b);else{bk.classList.add('pull');setTimeout(()=>{openBook(b);setTimeout(()=>bk.classList.remove('pull'),600)},280)}
     return}
+  const sh=e.target.closest('.shh');
+  if(sh&&!editing&&!e.target.closest('.shtools')){openShelfFocus(sh.parentElement.dataset.shelf);return}
+  const cs=e.target.closest('.case');if(cs&&!editing&&!e.target.closest('.mini')){openShelfFocus(cs.parentElement.dataset.shelf);return}
   const t=e.target.closest('.mini');if(!t||t.classList.contains('dis'))return;
   const name=t.closest('.shsec').dataset.shelf,names=shelfNames(),i=names.indexOf(name);
   if(t.dataset.act==='rename'){
@@ -332,6 +336,138 @@ async function endDrag(){
   render();renderShelf();
 }
 addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
+
+/* ---------- Vue « dans l'étagère » : tranches, défilement infini ---------- */
+const fc=$('focus'),fStage=$('fStage'),fInfo=$('fInfo');
+const thick=b=>Math.max(16,Math.min(44,Math.round((b.pages||140)/9)));
+const SC=1.45,smooth=t=>t*t*(3-2*t),lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mod=(a,n)=>((a%n)+n)%n,wrapD=(d,L)=>mod(d+L/2,L)-L/2,ease3=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+let F=null;
+const hideOriginals=()=>F&&document.querySelectorAll(`#shelf .rowbooks[data-shelf="${CSS.escape(F.name)}"] .b3`).forEach(x=>x.style.visibility='hidden');
+function captureStarts(){
+  const m=new Map(),vw=fStage.clientWidth,vh=fStage.clientHeight;
+  document.querySelectorAll(`#shelf .rowbooks[data-shelf="${CSS.escape(F.name)}"] .b3`).forEach(x=>{
+    const r=x.getBoundingClientRect();m.set(x.dataset.id,{x:r.left+r.width/2-vw/2,y:r.top+r.height/2-vh*.46,ry:parseFloat(x.style.getPropertyValue('--ry'))||22})});
+  F.items.forEach(it=>{it.s=m.get(String(it.b.id))||{x:0,y:0,ry:22}});
+}
+function openShelfFocus(name){
+  if(F||editing)return;
+  const books=all.filter(b=>b.shelf===name);if(!books.length)return;
+  fc.classList.add('on');document.documentElement.style.overflow='hidden';
+  const vw=fStage.clientWidth,base=books.reduce((a,b)=>a+thick(b)*SC+SC*2+3,0);
+  const reps=Math.min(Math.max(1,Math.ceil(1.6*vw/base)),Math.ceil(150/books.length)),items=[];
+  for(let r=0;r<reps;r++)books.forEach(b=>items.push({b,clone:r>0}));
+  let pos=0;
+  items.forEach((it,i)=>{it.i=i;it.t=thick(it.b)*SC;it.w=it.t+SC*2+3;it.p=pos+it.w/2;pos+=it.w;
+    const e=book3d(it.b,0);e.className='fb';e.removeAttribute('title');it.el=e;it.cub=e.querySelector('.cub');fStage.append(e)});
+  F={name,items,L:pos,c:0,v:0,P:0,books,vw,last:performance.now(),shown:null,cur:0};
+  captureStarts();
+  const first=items.filter(i=>!i.clone).reduce((a,b)=>Math.abs(b.s.x)<Math.abs(a.s.x)?b:a);
+  F.c=first.p;F.cur=first.i;
+  items.forEach(it=>{it.st=cl(Math.abs(wrapD(it.p-first.p,F.L))/Math.max(260,F.L/2),0,1)});
+  hideOriginals();$('fName').textContent=name;
+  F.anim={from:0,to:1,t0:performance.now(),dur:950};
+  kick();
+}
+function kick(){if(F&&!F.raf){F.last=performance.now();F.raf=requestAnimationFrame(Fframe)}}
+function nearest(c){
+  const m=mod(c,F.L);let best=0,bd=1e9;
+  F.items.forEach((it,i)=>{const d=wrapD(it.p-m,F.L);if(Math.abs(d)<Math.abs(bd)){bd=d;best=i}});
+  return{idx:best,target:c+bd};
+}
+function goIdx(j){const m=mod(F.c,F.L);F.target=F.c+wrapD(F.items[mod(j,F.items.length)].p-m,F.L);F.v=0;F.fly=false;F.snap=true;kick()}
+function Fframe(now){
+  if(!F)return;
+  const dt=Math.min(32,Math.max(1,now-F.last));F.last=now;
+  if(F.anim){const k=cl((now-F.anim.t0)/F.anim.dur,0,1);F.P=lerp(F.anim.from,F.anim.to,k);if(k>=1){const d=F.anim.done;F.anim=null;d&&d()}}
+  if(!F)return;
+  if(!F.dragging&&!F.closing){
+    if(F.fly){F.c+=F.v*dt;F.v*=Math.exp(-dt*.0032);if(Math.abs(F.v)<.12){F.fly=false;F.target=nearest(F.c).target;F.snap=true}}
+    if(F.snap){const w=.015,x=F.target-F.c;F.v+=(w*w*x-2*w*F.v)*dt;F.c+=F.v*dt;if(Math.abs(x)<.25&&Math.abs(F.v)<.01){F.c=F.target;F.v=0;F.snap=false}}
+  }
+  Frender(now);
+  if(F.anim||F.dragging||F.fly||F.snap||F.drag||F.pull)F.raf=requestAnimationFrame(Fframe);else F.raf=0;
+}
+function Frender(now){
+  const {items,L,vw,P}=F,c=mod(F.c,L);let ci=0,cd=1e9;
+  items.forEach((it,i)=>{
+    const D=wrapD(it.p-c,L),ad=Math.abs(D);if(ad<cd){cd=ad;ci=i}
+    const foc=1-smooth(cl(ad/110,0,1));
+    let x=D+cl(D/70,-1,1)*34,y=-16*foc,z=-Math.min(ad,600)*.08+80*foc,ry=90-16*foc,sc=SC*(1+.06*foc);
+    if(F.pull&&F.pull.it===it){const k=ease3(cl((now-F.pull.t0)/280,0,1));z+=170*k;ry-=46*k;y-=12*k}
+    const m=P>=1?1:ease3(cl((P-it.st*.35)/.65,0,1));
+    if(m<1){x=lerp(it.s.x,x,m);y=lerp(it.s.y,y,m);ry=lerp(it.s.ry,ry,m);z=lerp(0,z,m);sc=lerp(1,sc,m)}
+    const e=it.el;
+    e.style.visibility=(ad<vw*.72||m<1)?'visible':'hidden';
+    e.style.opacity=it.clone?Math.min(m,1-cl((ad-vw*.4)/(vw*.3),0,1)):1-cl((ad-vw*.4)/(vw*.3),0,1);
+    e.style.zIndex=Math.round(2000-ad);
+    e.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,${z.toFixed(2)}px) scale(${sc.toFixed(4)})`;
+    it.cub.style.transform=`rotateY(${ry.toFixed(2)}deg)`;
+  });
+  $('focus').querySelector('.fbg').style.opacity=cl(P*1.5,0,1);
+  const ui=cl((P-.55)/.45,0,1);$('focus').querySelector('.fhead').style.opacity=ui;fInfo.style.opacity=ui;fStage.querySelector('.plank').style.setProperty('--po',cl((P-.4)/.5,0,1));
+  if(ci!==F.cur||!F.shown){F.cur=ci;Finfo()}
+}
+function Finfo(){
+  const it=F.items[F.cur],b=it.b;if(F.shown===b)return;F.shown=b;
+  $('fTitle').textContent=b.name;
+  $('fMeta').textContent=b.pages?(b.page>1?`${pct(b)}% lu · page ${b.page} sur ${b.pages}`:`${b.pages} pages`):'';
+  $('fBar').style.setProperty('--p',pct(b)+'%');
+  $('fCount').textContent=(F.books.indexOf(b)+1)+' / '+F.books.length;
+  fInfo.classList.remove('in');void fInfo.offsetWidth;fInfo.classList.add('in');
+}
+function Fsync(){if(!F)return;F.shown=null;hideOriginals();Finfo()}
+function closeFocus(){
+  if(!F||F.closing)return;F.closing=true;F.fly=false;F.snap=false;F.v=0;F.pull=null;
+  captureStarts();hideOriginals();
+  F.anim={from:F.P,to:0,t0:performance.now(),dur:700,done:()=>{
+    F.items.forEach(it=>it.el.remove());document.querySelectorAll(`#shelf .rowbooks[data-shelf="${CSS.escape(F.name)}"] .b3`).forEach(x=>x.style.visibility='');
+    cancelAnimationFrame(F.raf);F=null;fc.classList.remove('on');document.documentElement.style.overflow='';
+    $('focus').querySelector('.fbg').style.opacity=0}};
+  kick();
+}
+function readFocused(){
+  if(!F||F.pull||F.closing)return;const it=F.items[F.cur];
+  F.pull={it,t0:performance.now()};kick();
+  setTimeout(()=>{openBook(it.b);setTimeout(()=>{if(F){F.pull=null;kick()}},700)},300);
+}
+$('fBack').onclick=closeFocus;$('fRead').onclick=readFocused;
+fc.addEventListener('pointerdown',e=>{
+  if(!F||F.closing||e.target.closest('button'))return;
+  F.drag={x:e.clientX,lx:e.clientX,lt:performance.now(),moved:0,vs:0,el:e.target.closest('.fb')};
+  F.fly=false;F.snap=false;F.v=0;kick();
+});
+fc.addEventListener('pointermove',e=>{
+  const d=F?.drag;if(!d)return;
+  const dx=e.clientX-d.lx,now=performance.now(),dt=Math.max(1,now-d.lt);
+  d.moved+=Math.abs(dx);
+  if(d.moved>6&&!F.dragging){F.dragging=true;try{fc.setPointerCapture(e.pointerId)}catch{}}
+  if(F.dragging){F.c-=dx;d.vs=d.vs*.6+(-dx/dt)*.4}
+  d.lx=e.clientX;d.lt=now;
+});
+const Fup=()=>{
+  const d=F?.drag;if(!d)return;F.drag=null;
+  if(!F.dragging){
+    if(d.el){const it=F.items.find(i=>i.el===d.el),D=wrapD(it.p-mod(F.c,F.L),F.L);if(Math.abs(D)<it.w*.7)readFocused();else goIdx(it.i)}
+    else{F.target=nearest(F.c).target;F.snap=true;kick()}
+    return;
+  }
+  F.dragging=false;
+  let v=cl(d.vs,-4,4);if(performance.now()-d.lt>90)v=0;F.v=v;
+  if(Math.abs(v)>.25)F.fly=true;else{F.target=nearest(F.c).target;F.snap=true}
+  kick();
+};
+fc.addEventListener('pointerup',Fup);fc.addEventListener('pointercancel',Fup);
+fc.addEventListener('wheel',e=>{
+  if(!F||F.closing)return;e.preventDefault();
+  F.c+=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*.9;F.fly=false;F.snap=false;F.v=0;
+  clearTimeout(F.wt);F.wt=setTimeout(()=>{if(F){F.target=nearest(F.c).target;F.snap=true;kick()}},110);kick();
+},{passive:false});
+document.addEventListener('keydown',e=>{
+  if(!F||F.closing||reader.classList.contains('on'))return;
+  if(e.key==='ArrowRight')goIdx(nearest(F.c).idx+1);else if(e.key==='ArrowLeft')goIdx(nearest(F.c).idx-1);
+  else if(e.key==='Escape')closeFocus();else if(e.key==='Enter')readFocused();
+});
 
 /* ---------- Lecteur ---------- */
 const prefs=Object.assign({theme:'light',fs:20,font:'serif',voice:'',pitch:.7,rate:.95,pause:1},(()=>{try{return JSON.parse(localStorage.getItem('liseuse.prefs')||'{}')}catch{return{}}})());
@@ -587,7 +723,7 @@ rng.oninput=()=>{const n=+rng.value,N=doc.numPages;rng.style.setProperty('--p',(
 rng.onchange=()=>goTo(+rng.value);
 function closeReader(){
   stopSpeak();flush();session++;observer?.disconnect();view.onscroll=null;view.replaceChildren();cache.clear();
-  reader.classList.remove('on');panel.hidden=true;if(imm)setImm(false,true);task?.destroy();refresh();
+  reader.classList.remove('on');panel.hidden=true;if(imm)setImm(false,true);task?.destroy();refresh();Fsync();
 }
 $('back').onclick=closeReader;
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(reflow,300)});
