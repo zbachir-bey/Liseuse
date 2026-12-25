@@ -6,7 +6,7 @@
 <script>document.documentElement.dataset.theme=(()=>{try{return localStorage.getItem("liseuse.theme")}catch{}})()||(matchMedia("(prefers-color-scheme:light)").matches?"light":"dark")</script>
 <title>Liseuse</title>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head><body>
 <div id="notch"></div>
 <div id="status" class="glass" role="status"></div>
@@ -87,6 +87,7 @@
     <button class="btn wide" id="sample">Écouter un exemple</button>
   </div>
   <div id="view"></div>
+  <div id="zoomBox" class="glass" role="group" aria-label="Zoom"><button id="zOut" aria-label="Réduire">−</button><button id="zPct" aria-label="Taille normale">100 %</button><button id="zIn" aria-label="Agrandir">+</button></div>
   <footer class="rfoot glass">
     <input id="rng" type="range" min="1" max="1" value="1" aria-label="Progression dans le livre">
     <div class="meta"><span id="pg"></span><span id="pct"></span></div>
@@ -94,5 +95,5 @@
   <div id="thin"><i></i></div>
 </div>
 <script src="supabase.js"></script>
-<script type="module" src="app.js?v=6"></script>
+<script type="module" src="app.js?v=7"></script>
 </body></html>

@@ -117,7 +117,7 @@ dialog .in{margin-top:6px}
 #coverBtn{margin-top:8px}
 .row2{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
 
-#reader{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;background:var(--bg)}
+#reader{position:fixed;inset:0;overflow:hidden;z-index:50;display:none;flex-direction:column;background:var(--bg)}
 #reader.on{display:flex;animation:rin .3s ease-out}
 #reader.off{opacity:0;transition:opacity .2s}
 @keyframes rin{from{opacity:0}}
@@ -134,8 +134,8 @@ dialog .in{margin-top:6px}
 .ttl b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ttl small{color:var(--tx2);font-size:12px}
 #view{position:relative;flex:1;overflow:hidden;margin-top:6px}
-#view.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 0}
-.slot{width:min(calc(100% - 20px),900px);margin:0 auto 12px;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+#view.scroll{overflow:auto;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;padding:6px 0}
+.slot{width:calc(min(100% - 20px,900px)*var(--z,1));margin:0 auto 12px;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.35)}
 .slot canvas{display:block;width:100%}
 #view.flip{display:grid;place-items:center;perspective:2000px;touch-action:none;user-select:none;-webkit-user-select:none}
 .sheet{grid-area:1/1;position:relative;transform-origin:left center;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform;border-radius:3px 9px 9px 3px;overflow:hidden;background:#fff;box-shadow:0 22px 44px rgba(0,0,0,.5)}
@@ -196,3 +196,14 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .tpage .para.reading{background:rgba(243,199,119,.22);box-shadow:0 0 0 6px rgba(243,199,119,.22)}
 .row2 .btn{padding:0 14px}
 @media(max-width:370px){.top h1{font-size:21px}.actions{gap:0}}
+
+/* ---- zoom ---- */
+#zoomBox{position:absolute;z-index:5;right:20px;bottom:calc(env(safe-area-inset-bottom) + 20px);display:flex;padding:4px;border-radius:14px}
+#zoomBox button{min-width:44px;height:44px;border-radius:10px;font-size:22px;line-height:1;transition:background .15s}
+#zoomBox button:hover{background:var(--hov2)}
+#zoomBox button:disabled{opacity:.35;pointer-events:none}
+#zoomBox #zPct{min-width:62px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+#reader[data-mode=text] #zoomBox{display:none}
+@media(max-width:1280px){#zoomBox{bottom:calc(env(safe-area-inset-bottom) + 100px)}.imm #zoomBox{bottom:calc(env(safe-area-inset-bottom) + 20px)}}
+@media(max-width:899px),(pointer:coarse){#reader:not(.zoomed) #zoomBox{display:none}}
+#reader:not(.desk-on):not(.imm) #zoomBox{bottom:calc(env(safe-area-inset-bottom) + 100px)}

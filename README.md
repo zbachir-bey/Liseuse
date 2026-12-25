@@ -29,6 +29,7 @@ Tes livres sont enregistrés sur ton compte : tu les retrouves sur ton télépho
 
 **Lecture**
 - Sur ordinateur, le livre s'ouvre en double page sur un bureau : maintiens le clic sur une page et tire-la pour la tourner. Les flèches du clavier marchent aussi. Les livres en arabe se feuillettent de droite à gauche.
+- **Zoom** jusqu'à 400 % : écarte deux doigts sur téléphone ; sur ordinateur, boutons − et +, double-clic ou Ctrl + molette.
 - Trois modes : **Livre** (sur téléphone, la page se tourne en suivant ton doigt), **Défilement** (vertical) et **Texte** (le texte du PDF remis en page).
 - Barre de progression pour sauter à n'importe quelle page. La page où tu t'arrêtes est mémorisée.
 - Pages **sombres** (fond noir, texte blanc), taille et police du texte réglables (mode Texte).

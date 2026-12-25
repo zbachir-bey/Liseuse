@@ -1,7 +1,7 @@
 /* Livre ouvert en double page (ordinateur) : pages souples dessinées en WebGL. */
 const VS=`#version 300 es
-in vec3 p;in vec3 n;in vec2 t;uniform mat4 M;uniform vec2 sh;out vec3 P;out vec3 N;out vec2 T;
-void main(){P=p;N=n;T=t;gl_Position=M*vec4(p,1.);gl_Position.xy+=sh*gl_Position.w;}`;
+in vec3 p;in vec3 n;in vec2 t;uniform mat4 M;uniform vec2 sh;uniform vec3 zm;out vec3 P;out vec3 N;out vec2 T;
+void main(){P=p;N=n;T=t;gl_Position=M*vec4(p,1.);gl_Position.xy=(gl_Position.xy+sh*gl_Position.w)*zm.x+zm.yz*gl_Position.w;}`;
 const FS=`#version 300 es
 precision highp float;
 in vec3 P;in vec3 N;in vec2 T;out vec4 o;
@@ -76,7 +76,7 @@ export function createDesk(host,opts){
   const prog=(v,f)=>{const p=gl.createProgram();[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]].forEach(([t,src])=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));gl.attachShader(p,x)});
     ['p','n','t'].forEach((a,i)=>gl.bindAttribLocation(p,i,a));gl.linkProgram(p);return p};
   const main=prog(VS,FS),wood=prog(WVS,WOOD),U={};
-  ['M','sh','kind','A','B','has','sd','flip','force','dark','lite','S','bk','col'].forEach(n=>U[n]=gl.getUniformLocation(main,n));
+  ['M','sh','zm','kind','A','B','has','sd','flip','force','dark','lite','S','bk','col'].forEach(n=>U[n]=gl.getUniformLocation(main,n));
   const vbo=gl.createBuffer(),ibo=gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);
   [[0,3,0],[1,3,12],[2,2,24]].forEach(([i,n,o])=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,32,o)});
@@ -87,7 +87,8 @@ export function createDesk(host,opts){
 
   let dark=opts.dark,lite=opts.lite,k=Math.floor(opts.page/2),dead=false,raf=0,woodT=null,coverT=null,cam=null,vw=1,vh=1,dpr=1;
   let o=0,hidden=true,ctx=null,drag=null,last=0,intro=null;
-  const tex=new Map();
+  const tex=new Map(),Z={z:1,x:0,y:0},G={z:1,x:0,y:0}; /* zoom affiché et zoom visé */
+  let pan=null,sharpT=0;
 
   function makeWood(){
     if(woodT)gl.deleteTexture(woodT);const w=Math.min(2048,maxT),h=w/2;woodT=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,woodT);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
@@ -108,9 +109,17 @@ export function createDesk(host,opts){
   }
   function trim(){
     const keep=new Set([k-1,k,k+1].flatMap(j=>[L(j),R(j)]));if(ctx)[ctx.a,ctx.b].forEach(j=>{keep.add(L(j));keep.add(R(j))});
-    for(const [n,e] of tex)if(!keep.has(n)){if(e.t)gl.deleteTexture(e.t);tex.delete(n)}
+    for(const [n,e] of tex){if(e.s&&n!==L(k)&&n!==R(k)&&!ctx){gl.deleteTexture(e.s);e.s=null;e.h=0}if(!keep.has(n)){if(e.t)gl.deleteTexture(e.t);if(e.s)gl.deleteTexture(e.s);tex.delete(n)}}
   }
-  async function prefetch(){trim();const j=k;await Promise.all([want(L(j)),want(R(j))]);for(const n of [L(j+1),R(j+1),R(j-1),L(j-1)]){if(dead||k!==j)return;await want(n)}}
+  async function prefetch(){trim();const j=k;await Promise.all([want(L(j)),want(R(j))]);for(const n of [L(j+1),R(j+1),R(j-1),L(j-1)]){if(dead||k!==j)return;await want(n)}sharpen()}
+  /* zoomé : les deux pages visibles sont redessinées plus finement */
+  function sharpen(){
+    clearTimeout(sharpT);if(G.z<1.15)return;
+    sharpT=setTimeout(async()=>{const j=k,h=Math.min(5600,maxT,Math.round(cv.height*1.1*G.z));
+      for(const n of [L(j),R(j)]){const e=tex.get(n);if(!valid(n)||!e||h<=Math.max(e.h||0,texH())*1.1)continue;
+        try{const c=await opts.draw(n,h);if(dead||k!==j||tex.get(n)!==e){c.width=c.height=0;continue}if(e.s)gl.deleteTexture(e.s);e.s=upload(c);e.h=h;c.width=c.height=0;kick()}catch{}}
+    },220);
+  }
 
   /* ---- caméra ---- */
   function matrix(tilt,D,sx){
@@ -132,7 +141,7 @@ export function createDesk(host,opts){
     const tilt=TILT*e,sx=-s*W/2*(1-e);
     cam={M:matrix(tilt,mix(fC.D,fO.D,e),sx),sh:[0,mix(fC.sy,fO.sy,e)],sx};
   }
-  const toPx=(x,y,z)=>{const q=proj(cam.M,x,y,z);return[(q[0]+1)/2*vw,(1-(q[1]+cam.sh[1]))/2*vh]};
+  const toPx=(x,y,z)=>{const q=proj(cam.M,x,y,z);const X=(q[0]+1)/2*vw,Y=(1-(q[1]+cam.sh[1]))/2*vh;return[vw/2+(X-vw/2)*Z.z+Z.x,vh/2+(Y-vh/2)*Z.z+Z.y]};
 
   /* ---- maillages ---- */
   const V=new Float32Array((NU+1)*(NV+1)*8),idx={};
@@ -160,7 +169,7 @@ export function createDesk(host,opts){
     for(let i=0;i<=NU;i++){const u=i/NU;out.push([s*x*W,v,z*W+mix(prof(u,T0),prof(u,T1),q)+.0025]);const c=(i+.5)/NU,a=a0+(a1-a0)*Math.pow(c,1.35);x+=Math.cos(a)/NU;z+=Math.sin(a)/NU}
     return out;
   }
-  function setTex(A,B){const a=A&&tex.get(A)?.t,b=B&&tex.get(B)?.t;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,b||woodT);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,a||woodT);gl.uniform2f(U.has,a?1:0,b?1:0)}
+  function setTex(A,B){const g=n=>{const e=n&&tex.get(n);return e&&(e.s||e.t)},a=g(A),b=g(B);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,b||woodT);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,a||woodT);gl.uniform2f(U.has,a?1:0,b?1:0)}
   function sheet(p,gv,A,B,T0,T1){
     const rows=[];for(let j=0;j<=NV;j++)rows.push(row(p,j/NV,gv,T0,T1));
     gl.uniform1i(U.kind,0);gl.uniform1f(U.force,0);gl.uniform1f(U.flip,s<0?1:0);gl.uniform1f(U.sd,s>0?1:0);setTex(A,B);gl.uniform4f(U.S,0,0,1,0);
@@ -192,7 +201,7 @@ export function createDesk(host,opts){
 
   function render(){
     setCam();gl.viewport(0,0,cv.width,cv.height);gl.enable(gl.DEPTH_TEST);gl.clearColor(.05,.04,.03,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    gl.useProgram(main);gl.uniformMatrix4fv(U.M,false,cam.M);gl.uniform2f(U.sh,...cam.sh);gl.uniform1i(U.A,0);gl.uniform1i(U.B,1);gl.uniform1f(U.dark,dark?1:0);gl.uniform1f(U.lite,lite?1:0);gl.uniform4f(U.S,0,0,1,0);
+    gl.useProgram(main);gl.uniformMatrix4fv(U.M,false,cam.M);gl.uniform2f(U.sh,...cam.sh);gl.uniform3f(U.zm,Z.z,2*Z.x/vw,-2*Z.y/vh);gl.uniform1i(U.A,0);gl.uniform1i(U.B,1);gl.uniform1f(U.dark,dark?1:0);gl.uniform1f(U.lite,lite?1:0);gl.uniform4f(U.S,0,0,1,0);
     /* bureau */
     const e=io(cl((o-.05)/.55)),x0=-(W+.011)*e,x1=W+.011;
     gl.uniform1i(U.kind,2);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,woodT);
@@ -228,6 +237,8 @@ export function createDesk(host,opts){
       if(ctx.auto){const t=cl((now-ctx.t0)/ctx.ms);ctx.p=mix(ctx.from,ctx.to,ctx.ease(t));if(t>=1){const c=ctx;finish(c.to===c.goal)}else go=true}
       else{const d=ctx.tp-ctx.p;ctx.p+=d*(1-Math.exp(-dt/55));go=true}
     }
+    if(Z.z!==G.z||Z.x!==G.x||Z.y!==G.y){const f=1-Math.exp(-dt/(pan?20:75));['z','x','y'].forEach(a=>Z[a]+=(G[a]-Z[a])*f);
+      if(Math.abs(Z.z-G.z)<.0008&&Math.hypot(Z.x-G.x,Z.y-G.y)<.2)Object.assign(Z,G);else go=true}
     render();if(go||ctx||intro)kick();
   }
   function begin(j){
@@ -239,6 +250,19 @@ export function createDesk(host,opts){
   const free=()=>!ctx&&!intro&&o>=1&&!dead;
   async function go(j,ms=820){if(!free()||j<0||j>K||j===k)return false;if(j===K&&!valid(L(j)))return false;begin(j);await Promise.race([Promise.all([want(L(j)),want(R(j))]),new Promise(r=>setTimeout(r,350))]);if(!ctx||dead)return false;return run(ctx.goal,ms,io)}
 
+  /* ---- zoom et déplacement ---- */
+  function bound(){ /* le livre ne sort jamais de l'écran */
+    const p=opts.pads(),B=Z.z,X=Z.x,Y=Z.y;Z.z=1;Z.x=Z.y=0;const a=toPx(-(W+.012),-.012,0),b=toPx(W+.012,-.012,0),t=toPx(0,1.02,.03);Z.z=B;Z.x=X;Z.y=Y;
+    const ax=(lo,hi,c,m,M,v)=>{const u=m-c-(lo-c)*G.z,w=M-c-(hi-c)*G.z;return u>=w?cl(v,w,u):(u+w)/2};
+    if(G.z<=1.001){G.z=1;G.x=G.y=0;return}
+    G.x=ax(a[0],b[0],vw/2,p.x,vw-p.x,G.x);G.y=ax(t[1],a[1],vh/2,p.t,vh-p.b,G.y);
+  }
+  function zoom(z,x=vw/2,y=vh/2){
+    if(o<1||dead)return;z=cl(z,1,4);const f=z/G.z;G.x=(x-vw/2)-((x-vw/2)-G.x)*f;G.y=(y-vh/2)-((y-vh/2)-G.y)*f;G.z=z;bound();opts.onZoom?.(G.z);sharpen();kick();
+  }
+  const panBy=(dx,dy)=>{G.x+=dx;G.y+=dy;bound();kick()};
+  cv.addEventListener('dblclick',e=>{const [x,y]=local(e);zoom(G.z>1.05?1:2,x,y)});
+
   /* ---- souris : maintenir et tirer ---- */
   const local=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
   const at=(p,ug,gv,c)=>{const r=row(p,gv,gv,TH-thick(c.a),thick(c.b)),q=r[Math.round(ug*NU)];return toPx(q[0],q[1],q[2])[0]};
@@ -246,9 +270,12 @@ export function createDesk(host,opts){
     const [a,yb]=toPx(0,0,.02),[,yt]=toPx(0,1,.02);let lo=0,hi=1;const v=cl((yb-y)/(yb-yt));
     const c=toPx(0,v,.02)[0],w=Math.abs(toPx(W,v,.02)[0]-c),u=(x-c)/w;return{u,v,in:Math.abs(u)<=1.04&&y>yt-10&&y<yb+14};
   }
+  const edge=h=>h.in&&Math.abs(h.u)>.86; /* zoomé, seul le bord tourne la page */
   cv.addEventListener('pointerdown',e=>{
-    if(e.button>0)return;if(opts.onDown?.())return;if(!free())return;
-    const [x,y]=local(e),h=hit(x,y);if(!h.in)return;
+    if(e.button>0)return;if(opts.onDown?.())return;
+    const [x,y]=local(e),h=hit(x,y);
+    if(G.z>1.01&&!edge(h)){pan={id:e.pointerId,x,y};cv.setPointerCapture(e.pointerId);cv.classList.add('grab');return}
+    if(!free()||!h.in)return;
     const fwd=h.u*s>0,j=k+(fwd?1:-1);if(j<0||j>K||fwd&&!valid(L(j)))return;
     const c=begin(j);c.gv=h.v;const ug=cl(Math.abs(h.u),.6,1);
     drag={id:e.pointerId,x0:x,x,t:performance.now(),v:0,ug,fwd,moved:0,off:at(fwd?0:1,ug,h.v,c)-x};
@@ -256,7 +283,8 @@ export function createDesk(host,opts){
   });
   cv.addEventListener('pointermove',e=>{
     const [x,y]=local(e);
-    if(!drag){if(free()){const h=hit(x,y),f=h.u*s>0,j=k+(f?1:-1);cv.classList.toggle('can',h.in&&j>=0&&j<=K&&(!f||valid(L(j))))}return}
+    if(pan){panBy(x-pan.x,y-pan.y);pan.x=x;pan.y=y;return}
+    if(!drag){if(G.z>1.01){cv.classList.add('can');return}if(free()){const h=hit(x,y),f=h.u*s>0,j=k+(f?1:-1);cv.classList.toggle('can',h.in&&j>=0&&j<=K&&(!f||valid(L(j))))}return}
     if(!ctx||ctx.auto)return;
     const now=performance.now(),dt=Math.max(1,now-drag.t);drag.v=drag.v*.6+(x-drag.x)/dt*.4;drag.x=x;drag.t=now;drag.moved=Math.max(drag.moved,Math.abs(x-drag.x0));
     if(drag.moved<4)return;
@@ -265,6 +293,7 @@ export function createDesk(host,opts){
     ctx.tp=drag.fwd?Math.max(.05,a):Math.min(.95,a);
   });
   const up=e=>{
+    if(pan){pan=null;cv.classList.remove('grab');return}
     const d=drag;if(!d)return;drag=null;cv.classList.remove('grab');if(!ctx||ctx.auto)return;
     if(e.type!=='pointercancel'&&d.moved<4)opts.onHint?.();
     const v=performance.now()-d.t>90?0:-d.v*s*(d.fwd?1:-1),q=d.fwd?ctx.p:1-ctx.p,ok=e.type!=='pointercancel'&&d.moved>=4&&(v>.5&&q>.06||q>.46&&v>-.4);
@@ -276,7 +305,7 @@ export function createDesk(host,opts){
 
   function resize(){
     vw=host.clientWidth||1;vh=host.clientHeight||1;dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);cv.style.width=vw+'px';cv.style.height=vh+'px';
-    fO=fit(TILT,W+.02,0,1);fC=fit(0,W/2+.02,0,.86);kick();
+    fO=fit(TILT,W+.02,0,1);fC=fit(0,W/2+.02,0,.86);setCam();bound();sharpen();kick();
   }
   makeWood();resize();
   const ready=Promise.all([want(L(k)),want(R(k)),opts.cover().then(c=>{if(!dead&&c)coverT=upload(c)}).catch(()=>{})]);
@@ -284,13 +313,13 @@ export function createDesk(host,opts){
     ready,go,resize,canvas:cv,
     turn:d=>go(k+d),
     goPage:n=>go(Math.floor(n/2),700),
-    spread:()=>k,
+    spread:()=>k,zoom,panBy,get z(){return G.z},
     setTheme(d,l){dark=d;if(l!==lite){lite=l;makeWood()}kick()},
     closedRect(){const q=o;o=0;setCam();const z=TH+.03,a=toPx(0,1.011,z),b=toPx(s*(W+.011),-.011,z);o=q;setCam();const r=cv.getBoundingClientRect();return{left:r.left+Math.min(a[0],b[0]),top:r.top+a[1],width:Math.abs(b[0]-a[0]),height:b[1]-a[1]}},
     show(open){hidden=false;o=open?1:0;kick();if(open)prefetch()},
     open:(ms=1650)=>new Promise(ok=>{hidden=false;intro={from:0,to:1,t0:performance.now(),ms,done(){o=1;prefetch();ok()}};kick()}),
-    close:(ms=850)=>new Promise(ok=>{if(ctx)ctx=null;drag=null;if(o<1&&!intro)return ok();intro={from:o,to:0,t0:performance.now(),ms,done(){o=0;ok()}};kick()}),
-    destroy(){dead=true;cancelAnimationFrame(raf);tex.clear();cv.remove();gl.getExtension('WEBGL_lose_context')?.loseContext()},
+    close:(ms=850)=>new Promise(ok=>{if(ctx)ctx=null;drag=pan=null;Object.assign(G,{z:1,x:0,y:0});if(o<1&&!intro)return ok();intro={from:o,to:0,t0:performance.now(),ms,done(){o=0;ok()}};kick()}),
+    destroy(){dead=true;clearTimeout(sharpT);cancelAnimationFrame(raf);tex.clear();cv.remove();gl.getExtension('WEBGL_lose_context')?.loseContext()},
     get p(){return ctx?ctx.p:null}
   };
 }
