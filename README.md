@@ -21,13 +21,13 @@ Tes livres sont enregistrés sur ton compte : tu les retrouves sur ton télépho
 ## Fonctionnalités
 
 **Mes livres**
-- Un meuble avec tes étagères empilées, tes livres rangés par la tranche et quelques objets de décor. Touche un livre : il sort de l'étagère et s'ouvre.
+- Tes étagères en verre, chacune avec son nom. Les livres sont un peu tournés : on voit la couverture et la tranche. Touche un livre pour l'ouvrir.
 - Bouton **+ Étagère** pour en créer une. Bouton **Ranger** pour renommer, déplacer ou supprimer une étagère, glisser les livres d'une étagère à l'autre et les espacer. À la souris, on peut glisser un livre à tout moment. Supprimer une étagère ne supprime jamais ses livres.
 - Touche le nom d'une étagère pour l'ouvrir en grand, en éventail, avec un tri (titre, lus récemment, ajoutés récemment).
 - Ligne de reprise pour retrouver le dernier livre lu, et recherche.
 - Modification d'un livre : titre, étagère, couleur de la jaquette et du titre, police, style de tranche, couverture, sens de lecture, suppression.
 - Import par fichier ou par lien : lien direct vers un PDF, page archive.org ou page Wikisource en français.
-- **Apparence** : couleur de l'appli et des étagères au choix, claires ou sombres, avec ou sans objets de décor. Les réglages suivent ton compte.
+- **Apparence** : couleur de l'appli et des étagères au choix, claires ou sombres. Les réglages suivent ton compte.
 
 **Bibliothèque**
 - Des livres libres de droits à ajouter à tes étagères : une sélection de classiques français et arabes, et une recherche par titre ou auteur.

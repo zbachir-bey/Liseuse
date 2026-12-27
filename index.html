@@ -87,7 +87,6 @@
   <div class="sws" id="lBgs"><label class="own" title="Ta couleur"><input type="color" id="lBg" aria-label="Choisir la couleur de l’appli"></label></div>
   <span class="field">Couleur des étagères</span>
   <div class="sws" id="lShs"><label class="own" title="Ta couleur"><input type="color" id="lSh" aria-label="Choisir la couleur des étagères"></label></div>
-  <label class="line chk"><input type="checkbox" id="lDeco">Objets de décor</label>
   <p class="note">Pour un livre : « Ranger », puis touche le livre.</p>
   <div class="row2"><button class="btn pri">Terminé</button><button type="button" class="btn" id="lReset">Couleurs d’origine</button></div>
 </form></dialog>
@@ -102,16 +101,15 @@
   <h2>Modifier le livre</h2>
   <label class="field" for="eName">Titre</label><input class="in" id="eName" required>
   <label class="field" for="eShelf">Étagère</label><input class="in" id="eShelf" list="shelves" required><datalist id="shelves"></datalist>
-  <div class="jack"><div id="ePrev" aria-hidden="true"><span class="spine3"></span></div><div class="jopts">
+  <div class="jack"><div id="ePrev" aria-hidden="true"></div><div class="jopts">
     <label class="line">Jaquette<input type="color" id="eJc"></label>
     <label class="line">Titre<input type="color" id="eTc"></label>
     <label class="line">Tranche<span class="pick"><select id="eStyle"><option value="">Auto</option><option value="filets">Filets dorés</option><option value="ornement">Ornements</option><option value="image">Image</option><option value="simple">Simple</option></select></span></label>
     <label class="line">Police<span class="pick"><select id="eFont"><option value="">Auto</option><option value="classique">Classique</option><option value="capitales">Capitales</option><option value="moderne">Moderne</option></select></span></label>
-    <button type="button" class="btn sm" id="eAuto">Tout remettre en auto</button>
+    <button type="button" class="btn sm" id="eAuto">Tout en auto</button>
   </div></div>
-  <span class="field">Couverture</span>
-  <label class="btn" id="coverBtn"><span id="coverTxt">Choisir une image</span><input id="eCover" type="file" accept="image/*" hidden></label>
-  <label class="line chk"><input type="checkbox" id="eMatch">Couverture unie, assortie à la jaquette</label>
+  <label class="btn wide" id="coverBtn"><span id="coverTxt">Changer la couverture</span><input id="eCover" type="file" accept="image/*" hidden></label>
+  <label class="line chk"><input type="checkbox" id="eMatch">Couverture unie, aux couleurs de la jaquette</label>
   <label class="field" for="eDir">Sens de lecture <small>(livre ouvert, sur ordinateur)</small></label><select class="in" id="eDir"><option value="">Automatique</option><option value="ltr">De gauche à droite</option><option value="rtl">De droite à gauche</option></select>
   <div class="row2">
     <button class="btn pri" value="ok">Enregistrer</button>
