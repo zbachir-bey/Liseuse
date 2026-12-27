@@ -6,7 +6,7 @@
 <script>document.documentElement.dataset.theme=(()=>{try{return localStorage.getItem("liseuse.theme")}catch{}})()||(matchMedia("(prefers-color-scheme:light)").matches?"light":"dark")</script>
 <title>Liseuse</title>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head><body>
 <div id="notch"></div>
 <div id="status" class="glass" role="status"></div>
@@ -25,31 +25,67 @@
 
 <div id="app" hidden>
   <header class="top">
-    <h1>Bibliothèque</h1>
-    <label class="search"><span class="ico" data-i="search"></span><input id="q" type="search" placeholder="Rechercher" aria-label="Rechercher un livre" autocomplete="off"></label>
-    <div class="actions">
-      <button class="icon" id="theme"></button>
-      <button class="icon" id="logout" aria-label="Se déconnecter"><span class="ico" data-i="logout"></span></button>
-      <label class="btn pri add" tabindex="0"><span class="ico" data-i="plus"></span><span class="lbl">Ajouter un PDF</span><input id="file" type="file" accept="application/pdf" aria-label="Ajouter un PDF" hidden></label>
-    </div>
+    <nav class="tabs" aria-label="Sections"><button id="tabMine" aria-current="page">Mes livres</button><button id="tabCat">Bibliothèque</button></nav>
+    <label class="search"><span class="ico" data-i="search"></span><input id="q" type="search" placeholder="Rechercher" aria-label="Rechercher un livre" autocomplete="off" enterkeyhint="search"></label>
+    <button class="icon" id="theme"></button>
+    <button class="icon" id="logout" aria-label="Se déconnecter"><span class="ico" data-i="logout"></span></button>
+    <button class="btn pri add" id="addBtn" aria-label="Ajouter un PDF"><span class="ico" data-i="plus"></span><span class="lbl">Ajouter un PDF</span></button>
   </header>
-  <button id="resume" hidden aria-label="Reprendre la lecture">
-    <img id="rCover" alt=""><span class="rtxt"><b id="rName"></b><small id="rMeta"></small></span>
-    <span class="bar"><i id="rBar"></i></span><span class="play"><span class="ico" data-i="play"></span></span>
-  </button>
-  <div class="tools"><span id="count"></span>
-    <label class="pick" id="fShelfBox"><select id="fShelf" aria-label="Étagère"></select></label>
+
+  <main id="mine">
+    <button id="resume" hidden aria-label="Reprendre la lecture">
+      <img id="rCover" alt=""><span class="rtxt"><b id="rName"></b><small id="rMeta"></small></span>
+      <span class="bar"><i id="rBar"></i></span><span class="play"><span class="ico" data-i="play"></span></span>
+    </button>
+    <div class="tools"><span id="count"></span>
+      <button class="btn sm" id="shNew"><span class="ico" data-i="plus"></span>Étagère</button>
+      <button class="btn sm" id="shEdit" aria-pressed="false">Ranger</button>
+    </div>
+    <p id="hint" hidden>Glisse un livre pour le déplacer, touche-le pour le modifier.</p>
+    <div id="shelf"></div>
+    <p id="none" hidden>Aucun livre trouvé.</p>
+    <div id="emptyBox" hidden><span class="ico" data-i="book"></span><h2>Aucun livre pour l’instant</h2><p>Ajoute un PDF avec le bouton +, ou choisis un classique gratuit.</p><button class="btn pri" id="goCat">Ouvrir la Bibliothèque</button></div>
+  </main>
+
+  <main id="cat" hidden>
+    <div class="tools"><p id="catNote">Des livres libres de droits, à ajouter à tes étagères.</p>
+      <label class="pick" id="cLangBox" hidden><select id="cLang" aria-label="Langue"><option value="">Toutes les langues</option><option value="fr">Français</option><option value="ar">Arabe</option><option value="en">Anglais</option></select></label></div>
+    <div id="catList"></div>
+  </main>
+</div>
+
+<section id="fanView" aria-label="Étagère ouverte">
+  <header class="fanTop">
+    <button class="icon" id="fanBack" aria-label="Revenir aux étagères"><span class="ico" data-i="back"></span></button>
+    <label class="pick big"><select id="fShelf" aria-label="Étagère"></select></label>
     <label class="pick"><select id="fSort" aria-label="Trier"><option value="mine">Mon ordre</option><option value="read">Lus récemment</option><option value="name">Titre</option><option value="added">Ajoutés récemment</option></select></label>
-  </div>
-  <main id="stage" aria-label="Mes livres"><div id="fan"></div></main>
-  <p id="none" hidden>Aucun livre trouvé.</p>
-  <div id="emptyBox" hidden><span class="ico" data-i="book"></span><h2>Ta bibliothèque est vide</h2><p>Ajoute ton premier PDF avec le bouton +.</p></div>
-  <section id="info" hidden>
+  </header>
+  <div id="stage"><div id="fan"></div></div>
+  <div id="info">
     <h2 id="iName"></h2><p id="iMeta"></p>
     <div class="acts"><button class="btn pri" id="iRead">Lire</button><button class="btn" id="iEdit">Modifier</button></div>
-    <div id="nav"><button class="icon sm" id="prev" aria-label="Livre précédent"><span class="ico" data-i="back"></span></button><input id="pos" type="range" min="1" value="1" aria-label="Position dans la bibliothèque"><button class="icon sm" id="next" aria-label="Livre suivant"><span class="ico" data-i="next"></span></button><span id="posN"></span></div>
-  </section>
-</div>
+    <div id="nav"><button class="icon sm" id="prev" aria-label="Livre précédent"><span class="ico" data-i="back"></span></button><input id="pos" type="range" min="1" value="1" aria-label="Position dans l’étagère"><button class="icon sm" id="next" aria-label="Livre suivant"><span class="ico" data-i="next"></span></button><span id="posN"></span></div>
+  </div>
+</section>
+
+<dialog id="add"><form method="dialog" class="glass">
+  <h2 id="aTitle">Ajouter un PDF</h2>
+  <p id="aBook" class="note"></p>
+  <div id="aSrc">
+    <label class="btn wide" id="aFileBtn" tabindex="0"><span id="aFileTxt">Choisir un fichier</span><input id="file" type="file" accept="application/pdf" hidden></label>
+    <label class="field" for="aLink">Ou colle un lien</label><input class="in" id="aLink" type="text" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://…">
+    <p class="note">Lien direct vers un PDF, page archive.org ou Wikisource. 30 Mo maximum.</p>
+  </div>
+  <label class="field" for="aShelf">Étagère</label><select class="in" id="aShelf"></select>
+  <input class="in" id="aNew" placeholder="Nom de la nouvelle étagère" aria-label="Nom de la nouvelle étagère" maxlength="60" hidden>
+  <div class="row2"><button class="btn pri" id="aOk" value="ok">Ajouter</button><button class="btn" value="" formnovalidate>Annuler</button></div>
+</form></dialog>
+
+<dialog id="ask"><form method="dialog" class="glass">
+  <h2 id="kTitle"></h2><p id="kText" class="note"></p>
+  <input class="in" id="kIn" maxlength="60" autocomplete="off">
+  <div class="row2"><button class="btn pri" id="kOk" value="ok"></button><button class="btn" value="" formnovalidate>Annuler</button></div>
+</form></dialog>
 
 <dialog id="edit"><form method="dialog" class="glass">
   <h2>Modifier le livre</h2>
@@ -95,5 +131,5 @@
   <div id="thin"><i></i></div>
 </div>
 <script src="supabase.js"></script>
-<script type="module" src="app.js?v=7"></script>
+<script type="module" src="app.js?v=8"></script>
 </body></html>
